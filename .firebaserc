@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "book25-staging",
+    "staging": "book25-staging",
+    "production": "book25-d8d0d"
+  },
+  "targets": {},
+  "etags": {}
+}
