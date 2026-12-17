@@ -2,7 +2,7 @@
 
 import { collection, getDocs } from "firebase/firestore";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import type { CreatedBook } from "@shared/firebase/addBook";
 import { db } from "@shared/firebase/clientApp";
@@ -12,6 +12,8 @@ import { CatalogFilters } from "./ui/CatalogFilters";
 import { CatalogBooks } from "./ui/CatalogBooks";
 import { CatalogPagination } from "./ui/CatalogPagination";
 import { CatalogEmpty } from "./ui/CatalogEmpty";
+
+import { matchesCategory } from "@shared/catalog/categories.mjs";
 
 const ITEMS_PER_PAGE = 12;
 
@@ -26,27 +28,20 @@ export default function Catalog() {
 
   const [search, setSearch] = useState("");
 
-  const [selectedGenre, setSelectedGenre] = useState(
-    searchParams?.get("genre") ?? "",
-  );
-
-  const [sort, setSort] = useState(searchParams?.get("sort") ?? "new");
-
-  const [priceTo, setPriceTo] = useState(
-    Number(searchParams?.get("priceTo") ?? 0),
-  );
-
+  const router = useRouter();
+  const selectedGenre = searchParams?.get("genre") ?? "";
+  const sort = searchParams?.get("sort") ?? "new";
+  const priceTo = Number(searchParams?.get("priceTo") ?? 0) || 0;
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    setSelectedGenre(searchParams?.get("genre") ?? "");
-
-    setSort(searchParams?.get("sort") ?? "new");
-
-    setPriceTo(Number(searchParams?.get("priceTo") ?? 0));
-
+  function updateFilters(values: Record<string, string>) {
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    for (const [key, value] of Object.entries(values)) {
+      if (value) params.set(key, value); else params.delete(key);
+    }
     setCurrentPage(1);
-  }, [searchParams]);
+    router.replace(`/catalog${params.size ? `?${params}` : ""}`, { scroll: false });
+  }
 
   useEffect(() => {
     const fetchBooks = async () => {
@@ -96,18 +91,6 @@ export default function Catalog() {
     void fetchBooks();
   }, []);
 
-  const genres = useMemo(() => {
-    const genreSet = new Set<string>();
-
-    books.forEach((book) => {
-      book.genres?.forEach((genre) => {
-        genreSet.add(genre);
-      });
-    });
-
-    return Array.from(genreSet).sort((a, b) => a.localeCompare(b, "uk"));
-  }, [books]);
-
   const filteredBooks = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -123,7 +106,7 @@ export default function Catalog() {
     }
 
     if (selectedGenre) {
-      result = result.filter((book) => book.genres?.includes(selectedGenre));
+      result = result.filter((book) => matchesCategory(book.genres, selectedGenre));
     }
 
     if (priceTo > 0) {
@@ -174,12 +157,12 @@ export default function Catalog() {
   );
 
   const currentBooks = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const start = (Math.min(currentPage, totalPages) - 1) * ITEMS_PER_PAGE;
 
     const end = start + ITEMS_PER_PAGE;
 
     return filteredBooks.slice(start, end);
-  }, [filteredBooks, currentPage]);
+  }, [filteredBooks, currentPage, totalPages]);
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
@@ -187,25 +170,23 @@ export default function Catalog() {
   };
 
   const handleGenreChange = (genre: string) => {
-    setSelectedGenre(genre);
+    updateFilters({ genre: genre === "all" ? "" : genre });
     setCurrentPage(1);
   };
 
   const handleSortChange = (value: string) => {
-    setSort(value);
+    updateFilters({ sort: value });
     setCurrentPage(1);
   };
 
   const handlePriceChange = (value: number) => {
-    setPriceTo(value);
+    updateFilters({ priceTo: value ? String(value) : "" });
     setCurrentPage(1);
   };
 
   const clearFilters = () => {
     setSearch("");
-    setSelectedGenre("");
-    setPriceTo(0);
-    setSort("new");
+    updateFilters({ genre: "", priceTo: "", sort: "" });
     setCurrentPage(1);
   };
 
@@ -219,7 +200,7 @@ export default function Catalog() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen">
+      <main className="min-h-screen shrink-0">
         <div className="mx-auto flex min-h-[60vh] max-w-7xl items-center justify-center px-4">
           <p className="text-sm font-medium text-muted-foreground">
             Завантаження каталогу...
@@ -231,7 +212,7 @@ export default function Catalog() {
 
   if (error) {
     return (
-      <main className="min-h-screen">
+      <main className="min-h-screen shrink-0">
         <div className="mx-auto flex min-h-[60vh] max-w-7xl items-center justify-center px-4">
           <div className="text-center">
             <h1 className="text-xl font-semibold">
@@ -246,8 +227,8 @@ export default function Catalog() {
   }
 
   return (
-    <main className="min-h-screen">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-screen shrink-0">
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:px-8">
         <CatalogHeader booksCount={filteredBooks.length} />
 
         <CatalogFilters
@@ -255,7 +236,7 @@ export default function Catalog() {
           selectedGenre={selectedGenre}
           priceTo={priceTo}
           sort={sort}
-          genres={genres}
+          books={books}
           onSearchChange={handleSearchChange}
           onGenreChange={handleGenreChange}
           onPriceChange={handlePriceChange}
@@ -270,7 +251,7 @@ export default function Catalog() {
             <CatalogBooks books={currentBooks} />
 
             <CatalogPagination
-              currentPage={currentPage}
+              currentPage={Math.min(currentPage, totalPages)}
               totalPages={totalPages}
               totalItems={filteredBooks.length}
               itemsPerPage={ITEMS_PER_PAGE}

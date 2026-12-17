@@ -11,7 +11,8 @@
     "firebase:set-admin": "node scripts/set-admin.mjs",
     "test:access": "node --test tests/admin-access.test.mjs",
     "test:statistics": "node --test tests/sales-statistics.test.mjs",
-    "test:payments": "node --test tests/liqpay.test.mjs"
+    "test:payments": "node --test tests/liqpay.test.mjs",
+    "test:categories": "node --test tests/categories.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

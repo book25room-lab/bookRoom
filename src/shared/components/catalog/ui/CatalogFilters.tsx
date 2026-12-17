@@ -1,3 +1,5 @@
+import { CategoryFilters } from "./CategoryFilters";
+import type { CreatedBook } from "@shared/firebase/addBook";
 import { Search, X } from "lucide-react";
 
 import { Button } from "@shared/ui/button";
@@ -15,7 +17,7 @@ interface Props {
   selectedGenre: string;
   priceTo: number;
   sort: string;
-  genres: string[];
+  books: CreatedBook[];
   onSearchChange: (value: string) => void;
   onGenreChange: (value: string) => void;
   onPriceChange: (value: number) => void;
@@ -30,7 +32,7 @@ export function CatalogFilters({
   selectedGenre,
   priceTo,
   sort,
-  genres,
+  books,
   onSearchChange,
   onGenreChange,
   onPriceChange,
@@ -42,7 +44,7 @@ export function CatalogFilters({
 
   return (
     <div className="mb-8 rounded-2xl border border-neutral-200 bg-background p-4">
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr]">
         {/* SEARCH */}
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -54,23 +56,6 @@ export function CatalogFilters({
             className={`${FIELD_HEIGHT} w-full rounded-xl pl-9`}
           />
         </div>
-
-        {/* GENRE */}
-        <Select value={selectedGenre} onValueChange={onGenreChange}>
-          <SelectTrigger className={`${FIELD_HEIGHT} w-full rounded-xl`}>
-            <SelectValue placeholder="Жанр" />
-          </SelectTrigger>
-
-          <SelectContent>
-            <SelectItem value="all">Всі жанри</SelectItem>
-
-            {genres.map((genre) => (
-              <SelectItem key={genre} value={genre}>
-                {genre}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
 
         {/* PRICE */}
         <Select
@@ -111,6 +96,8 @@ export function CatalogFilters({
           </SelectContent>
         </Select>
       </div>
+
+      <div className="mt-4 border-t pt-4"><CategoryFilters value={selectedGenre} books={books} onChange={onGenreChange} /></div>
 
       {/* ACTION ROW
           Высота всегда зарезервирована,

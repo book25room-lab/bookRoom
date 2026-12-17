@@ -6,16 +6,15 @@ import { useEffect, useMemo, useState } from "react";
 import { db } from "@shared/firebase/clientApp";
 import type { CreatedBook } from "@shared/firebase/addBook";
 
+import { HomeGenreCollections } from "./ui/HomeGenreCollections";
 import { HomeCategories } from "./ui/HomeCategories";
 import { HomeHero } from "./ui/HomeHero";
 import { HomeQuickCategories } from "./ui/HomeQuickCategories";
 import { BookSection } from "./ui/BookSection";
 import { HomePromo } from "./ui/HomePromo";
 import { HomeNewsletter } from "./ui/HomeNewsletter";
-import { HomeFooter } from "./ui/HomeFooter";
 
 const BOOKS_PER_SECTION = 5;
-const MAX_CATEGORIES = 8;
 
 export default function HomePage() {
   const [books, setBooks] = useState<CreatedBook[]>([]);
@@ -91,18 +90,6 @@ export default function HomePage() {
       .slice(0, BOOKS_PER_SECTION);
   }, [books]);
 
-  const categories = useMemo(() => {
-    const categorySet = new Set<string>();
-
-    books.forEach((book) => {
-      book.genres?.forEach((genre) => {
-        categorySet.add(genre);
-      });
-    });
-
-    return Array.from(categorySet).slice(0, MAX_CATEGORIES);
-  }, [books]);
-
   if (isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center">
@@ -128,11 +115,13 @@ export default function HomePage() {
   return (
     <main className="min-h-screen">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <HomeCategories categories={categories} />
+        <HomeCategories />
 
         <HomeHero />
 
         <HomeQuickCategories />
+
+        <HomeGenreCollections />
 
         <BookSection
           title="Новинки"
@@ -172,7 +161,6 @@ export default function HomePage() {
         <HomeNewsletter />
       </div>
 
-      <HomeFooter />
     </main>
   );
 }
