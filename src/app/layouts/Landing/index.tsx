@@ -13,6 +13,7 @@ import { SidebarProvider } from "@shared/ui/sidebar";
 import { Sidebar } from "./ui/Sidebar";
 import { UserDropdownMenu } from "./ui/UserDropdownMenu";
 import { SidebarTrigger } from "./ui/SidebarTrigger";
+import { HomeFooter } from "@shared/components/homePage/ui/HomeFooter";
 import { BookSearch } from "@shared/components/bookSearch/BookSearch";
 import { useCart } from "@shared/components/cart/store/cartStore";
 
@@ -67,6 +68,7 @@ export const LandingLayout: React.FC<Props> = ({ children }) => {
                 </Link>
               </div>
 
+              <Link href="/about" className="mr-3 shrink-0 text-xs font-medium underline-offset-4 hover:underline sm:mr-5 sm:text-sm">Про нас</Link>
               <UserDropdownMenu />
             </div>
           </>
@@ -75,6 +77,7 @@ export const LandingLayout: React.FC<Props> = ({ children }) => {
         {isAdmin && <Sidebar />}
 
         {children}
+        <HomeFooter />
       </Layout>
     </SidebarProvider>
   );

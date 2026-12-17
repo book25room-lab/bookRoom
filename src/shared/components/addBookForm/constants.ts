@@ -5,16 +5,6 @@ import type {
   BookLanguage,
 } from "./types";
 
-export const GENRES = [
-  "Фантастика",
-  "Детектив",
-  "Роман",
-  "Хоррор",
-  "Біографія",
-  "Фентезі",
-  "Психологія",
-];
-
 export const COVER_OPTIONS: {
   value: BookCover;
   label: string;

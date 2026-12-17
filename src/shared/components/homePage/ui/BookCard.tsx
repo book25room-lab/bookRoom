@@ -10,17 +10,21 @@ import { Button } from "@shared/ui/button";
 import type { CreatedBook } from "@shared/firebase/addBook";
 import { useCart } from "@shared/components/cart/store/cartStore";
 
+import { childrenOf, matchesCategory } from "@shared/catalog/categories.mjs";
+
 import { formatPrice, getBookBadge, hasDiscount } from "../utils";
 
 interface Props {
   book: CreatedBook;
+  showCategories?: boolean;
 }
 
-export function BookCard({ book }: Props) {
+export function BookCard({ book, showCategories = false }: Props) {
   const addToCart = useCart((state) => state.addToCart);
 
   const discounted = hasDiscount(book);
   const badge = getBookBadge(book);
+  const categories = showCategories ? childrenOf().filter(category => matchesCategory(book.genres, category.path)) : [];
 
   const isOutOfStock = book.stockQuantity <= 0;
 
@@ -95,6 +99,16 @@ export function BookCard({ book }: Props) {
           )}
         </div>
 
+        {categories.length > 0 && (
+          <div className="mb-2 flex flex-wrap gap-1.5" aria-label="Основні жанри книги">
+            {categories.map(category => (
+              <span key={category.path} className={`rounded-lg border px-2 py-1 text-[10px] font-medium leading-snug ${categoryStyles[category.path]}`}>
+                {category.label}
+              </span>
+            ))}
+          </div>
+        )}
+
         {/* AUTHOR */}
         <p className="mb-1 line-clamp-1 text-xs text-muted-foreground">
           {book.author}
@@ -132,3 +146,11 @@ export function BookCard({ book }: Props) {
     </article>
   );
 }
+
+
+const categoryStyles: Record<string, string> = {
+  "Шкільна література": "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200",
+  "Художня література": "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200",
+  "Нонфікшн": "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  "Подарункова книга": "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200",
+};

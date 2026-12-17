@@ -207,3 +207,11 @@ The existing Firebase web configuration is sufficient; this feature does not req
 ### Online payments (prepared, disabled)
 
 Checkout now offers cash on delivery and a single online option. LiqPay checkout, signed callbacks, payment status recovery, transactional stock reservations, customer result page and admin status checks are prepared. Online payments remain disabled until server credentials and an explicit feature flag are configured. Setup, scheduling and the mandatory sandbox activation checks are documented in [docs/LIQPAY.md](docs/LIQPAY.md). No real payments or provider account changes have been performed.
+
+### Book categories
+
+`src/shared/catalog/categories.mjs` is the shared source for the admin tree, catalog filters and homepage category links. New selections are stored as full Ukrainian paths in the existing `genres: string[]` field, e.g. `Шкільна література › Старша школа › Підручники`. Identical leaf labels in different branches are distinct selections. Parent filters include descendant tags, and a book matching several tags is counted once. Books tagged only with a parent are not guessed into a narrower child.
+
+The catalog progressively shows the root, subcategory and publication-type controls, with counts across the visible catalog (before price/search filters), clickable breadcrumbs and shareable URL parameters. Existing tags and old `?genre=` links remain supported. Known singular names are mapped for filtering (`Детектив`, `Біографія`); broad legacy `Роман` and `Фантастика` contribute to fiction but are not assigned a precise new subgenre. Unknown and ambiguous old tags remain available under the previous-catalog tags. Editing a book preserves these old tags until the administrator explicitly removes/replaces them; no database migration or bulk writes are performed.
+
+`Бізнес` is listed once. `Драматургія` exists under both fiction and nonfiction as requested. Run `npm run test:categories` for category ancestry, legacy compatibility, branch separation and counting checks. No new Firestore rules/indexes are required.
